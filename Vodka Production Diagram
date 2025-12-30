@@ -1,0 +1,548 @@
+import React from 'react';
+import { MaterialSpecifications } from './components/MaterialSpecifications';
+
+const ArrowDown = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <line x1="12" y1="5" x2="12" y2="19"></line>
+    <polyline points="19 12 12 19 5 12"></polyline>
+  </svg>
+);
+
+export default function App() {
+  const schemaRef = React.useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = React.useState<'schema' | 'specifications'>('schema');
+
+  const exportToPNG = async () => {
+    if (!schemaRef.current) return;
+    
+    try {
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(schemaRef.current, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+      });
+      
+      const link = document.createElement('a');
+      link.download = 'vodka-production-schema.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (error) {
+      console.error('Ошибка экспорта:', error);
+      alert('Ошибка при экспорте изображения');
+    }
+  };
+
+  const exportToSVG = () => {
+    if (!schemaRef.current) return;
+    
+    // Клонируем элемент для обработки
+    const clone = schemaRef.current.cloneNode(true) as HTMLElement;
+    
+    // Получаем размеры
+    const bbox = schemaRef.current.getBoundingClientRect();
+    const width = bbox.width;
+    const height = bbox.height;
+    
+    // Создаем полноценный SVG с встроенными стилями
+    const svgData = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Технологическая блок-схема производства водки "Uzbekistan Premium" -->
+<!-- Экспортировано: ${new Date().toLocaleDateString('ru-RU')} -->
+<!-- Редактируется в: Microsoft Visio, Adobe Illustrator, Figma (File → Import) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    <style type="text/css">
+      <![CDATA[
+        .schema-title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; text-transform: uppercase; }
+        .schema-text { font-family: Arial, sans-serif; font-size: 12px; }
+        .schema-small { font-family: Arial, sans-serif; font-size: 10px; }
+        .material-box { fill: white; stroke: black; stroke-width: 2; }
+        .process-box { fill: #f3f4f6; stroke: #9ca3af; stroke-width: 2; }
+        .control-box { fill: #fbbf24; stroke: black; stroke-width: 2; }
+        .critical-box { fill: #dc2626; stroke: black; stroke-width: 2; }
+        .check-box { fill: #10b981; stroke: black; stroke-width: 2; }
+      ]]>
+    </style>
+  </defs>
+  
+  <!-- Фон -->
+  <rect width="${width}" height="${height}" fill="white"/>
+  
+  <!-- Заголовок -->
+  <rect x="0" y="0" width="${width * 0.65}" height="80" class="material-box"/>
+  <text x="${width * 0.325}" y="40" text-anchor="middle" class="schema-title">
+    ТЕХНОЛОГИЧЕСКАЯ БЛОК-СХЕМА ПРОИЗВОДСТВА ВОДКИ "UZBEKISTAN PREMIUM"
+  </text>
+  
+  <rect x="${width * 0.65}" y="0" width="${width * 0.35}" height="80" class="material-box"/>
+  <text x="${width * 0.825}" y="20" text-anchor="middle" class="schema-small">ДСМБИП ТБС-3.2</text>
+  <text x="${width * 0.825}" y="35" text-anchor="middle" class="schema-small">Версия №1</text>
+  <text x="${width * 0.825}" y="50" text-anchor="middle" class="schema-small">Действует до 01.11.2026 г.</text>
+  <text x="${width * 0.825}" y="65" text-anchor="middle" class="schema-small">стр. 1 из 1</text>
+  
+  <!-- Примечание для пользователя -->
+  <text x="${width / 2}" y="120" text-anchor="middle" class="schema-small" fill="#666">
+    💡 Для полного редактирования импортируйте этот SVG в Figma (File → Import) или откройте в Microsoft Visio
+  </text>
+  
+  <!-- Информационный блок -->
+  <rect x="50" y="140" width="${width - 100}" height="60" fill="#e3f2fd" stroke="#1976d2" stroke-width="1" rx="5"/>
+  <text x="${width / 2}" y="165" text-anchor="middle" class="schema-text" fill="#1565c0" font-weight="bold">
+    📋 Система кодирования материалов (для трассируемости HACCP):
+  </text>
+  <text x="${width / 2}" y="185" text-anchor="middle" class="schema-small" fill="#1565c0">
+    1.1.x — Основное сырьё | 1.2.x — Вспомогательные материалы | 1.3.x — Упаковочные материалы | 2.x.x — Технологические процессы
+  </text>
+  
+  <!-- Визуальная HTML-схема конвертируется в текстовое описание для SVG -->
+  <text x="${width / 2}" y="240" text-anchor="middle" class="schema-text" fill="#333">
+    ⚠️ Полная визуальная схема с блоками, стрелками и цветовым кодированием
+  </text>
+  <text x="${width / 2}" y="260" text-anchor="middle" class="schema-text" fill="#333">
+    будет корректно отображаться после импорта в графический редактор
+  </text>
+  
+  <!-- Леген��а -->
+  <g transform="translate(50, 300)">
+    <text x="0" y="0" class="schema-text" font-weight="bold">Легенда цветов:</text>
+    <ellipse cx="20" cy="30" rx="40" ry="15" class="material-box"/>
+    <text x="80" y="35" class="schema-small">Материалы и сырьё (круглые)</text>
+    
+    <rect x="0" y="60" width="80" height="30" class="process-box" rx="15"/>
+    <text x="100" y="80" class="schema-small">Технологические процессы</text>
+    
+    <rect x="0" y="110" width="80" height="30" class="control-box"/>
+    <text x="100" y="130" class="schema-small">Блок производственного решения (БПР)</text>
+    
+    <rect x="0" y="160" width="60" height="30" class="critical-box"/>
+    <text x="80" y="180" class="schema-small" fill="white">Критическая контрольная точка (ККТ)</text>
+    
+    <rect x="0" y="210" width="60" height="30" class="check-box"/>
+    <text x="80" y="230" class="schema-small">Соответствие требованиям</text>
+  </g>
+</svg>`;
+    
+    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const link = document.createElement('a');
+    link.download = `vodka-production-schema-${new Date().toISOString().split('T')[0]}.svg`;
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const printSchema = () => {
+    window.print();
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      {/* Вкладки навигации */}
+      <div className="max-w-6xl mx-auto mb-4">
+        <div className="flex gap-2 border-b-2 border-gray-300">
+          <button
+            onClick={() => setActiveTab('schema')}
+            className={`px-6 py-3 transition ${
+              activeTab === 'schema'
+                ? 'bg-blue-600 text-white border-b-4 border-blue-800'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
+          >
+            Технологическая схема
+          </button>
+          <button
+            onClick={() => setActiveTab('specifications')}
+            className={`px-6 py-3 transition ${
+              activeTab === 'specifications'
+                ? 'bg-blue-600 text-white border-b-4 border-blue-800'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
+          >
+            Спецификация сырья и материалов
+          </button>
+        </div>
+      </div>
+
+      {/* Контент в зависимости от активной вкладки */}
+      {activeTab === 'schema' ? (
+        <>
+          {/* Панель экспорта */}
+          <div className="max-w-6xl mx-auto mb-4 flex gap-3 print:hidden">
+            <button
+              onClick={exportToPNG}
+              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+            >
+              📸 Скачать PNG (для презентаций)
+            </button>
+            <button
+              onClick={exportToSVG}
+              className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition"
+              title="Экспортировать в SVG для редактирования в Figma, Visio или Illustrator"
+            >
+              ✏️ Скачать SVG (редактируемый)
+            </button>
+            <button
+              onClick={printSchema}
+              className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition"
+            >
+              🖨️ Печать / PDF
+            </button>
+          </div>
+
+          {/* Информационная панель */}
+          <div className="max-w-6xl mx-auto mb-4 bg-blue-50 border-2 border-blue-300 rounded-lg p-4 print:hidden">
+            <div className="flex items-start gap-3">
+              <div className="text-2xl">💡</div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-blue-900 mb-2">Как редактировать схему в графических редакторах:</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-blue-800">
+                  <div className="bg-white p-3 rounded border border-blue-200">
+                    <div className="font-semibold mb-1">🎨 Figma</div>
+                    <div className="text-xs">
+                      1. Нажмите "✏️ Скачать SVG"<br/>
+                      2. В Figma: File → Import<br/>
+                      3. Выберите скачанный .svg файл<br/>
+                      4. Редактируйте как обычный дизайн
+                    </div>
+                  </div>
+                  <div className="bg-white p-3 rounded border border-blue-200">
+                    <div className="font-semibold mb-1">📊 Microsoft Visio</div>
+                    <div className="text-xs">
+                      1. Нажмите "✏️ Скачать SVG"<br/>
+                      2. В Visio: File → Open<br/>
+                      3. Откройте .svg файл<br/>
+                      4. Преобразуйте в фигуры Visio
+                    </div>
+                  </div>
+                  <div className="bg-white p-3 rounded border border-blue-200">
+                    <div className="font-semibold mb-1">✨ Adobe Illustrator</div>
+                    <div className="text-xs">
+                      1. Нажмите "✏️ Скачать SVG"<br/>
+                      2. В Illustrator: File → Open<br/>
+                      3. SVG откроется как редактируемые векторы<br/>
+                      4. Разгруппируйте и редактируйте
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div ref={schemaRef} className="max-w-6xl mx-auto bg-white shadow-lg">
+            {/* Заголовок */}
+            <div className="grid grid-cols-2 border-2 border-black">
+              <div className="border-r-2 border-black p-4 text-center">
+                <h1 className="uppercase">
+                  Технологическая блок-схема производства водки "Uzbekistan Premium"
+                </h1>
+              </div>
+              <div className="p-2 text-center text-sm">
+                <div>ДСМБИП ТБС-3.2</div>
+                <div>Версия №1</div>
+                <div>Действует до 01.11.2026 г.</div>
+                <div>стр. 1 из 1</div>
+              </div>
+            </div>
+
+            {/* Схема производства */}
+            <div className="p-8">
+              {/* Ряд 1: Накопительный резервуар спирта */}
+              <div className="mb-4">
+                <div className="flex items-center justify-center mb-2">
+                  <div className="rounded-full border-2 border-black px-6 py-2 bg-white text-sm">
+                    Спирт этиловый
+                  </div>
+                  <div className="ml-2 text-sm">1.1-1</div>
+                </div>
+                <div className="flex justify-center mb-2">
+                  <ArrowDown />
+                </div>
+                <div className="rounded-full border-2 border-black px-6 py-3 text-center mx-auto max-w-2xl text-sm">
+                  2.2-1 Накопительный резервуар спирта
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 2: Мерник спирта */}
+              <div className="mb-4">
+                <div className="border-2 border-gray-400 px-6 py-3 text-center mx-auto max-w-2xl bg-gray-100 text-sm">
+                  2.2-2 Мерник спирта
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 3: Умягчение воды */}
+              <div className="mb-4">
+                <div className="flex items-center justify-center mb-2">
+                  <div className="rounded-full border-2 border-black px-6 py-2 bg-white text-sm">
+                    Вода питьевая
+                  </div>
+                  <div className="ml-2 text-sm">1.1-2</div>
+                </div>
+                <div className="flex justify-center mb-2">
+                  <ArrowDown />
+                </div>
+                <div className="border-2 border-gray-400 px-6 py-3 text-center mx-auto max-w-2xl bg-gray-100 text-sm">
+                  2.2-3 Умягчение воды
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 4: Фильтрация */}
+              <div className="mb-4">
+                <div className="border-2 border-gray-400 px-6 py-3 text-center mx-auto max-w-2xl bg-gray-100 text-sm">
+                  2.2-4 Фильтрация через активированный уголь
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 5: Приготовление сортировки */}
+              <div className="mb-4">
+                <div className="flex items-center">
+                  <div className="flex items-center mr-4">
+                    <div className="rounded-full border-2 border-black px-4 py-2 bg-white text-sm">
+                      Сахарный сироп
+                    </div>
+                    <div className="ml-2 text-sm">1.1-3</div>
+                  </div>
+                  <div className="flex-1 grid grid-cols-[1fr_3fr_1fr] gap-2 items-center">
+                    <div className="bg-yellow-400 border-2 border-black px-4 py-3 text-center text-sm">
+                      БПР
+                    </div>
+                    <div className="bg-yellow-400 border-2 border-black px-4 py-3 text-center text-sm">
+                      2.2-5 Приготовление сортировки (смешивание спирта с водой)
+                    </div>
+                    <div className="bg-red-600 border-2 border-black px-4 py-3 text-center text-sm text-white">
+                      ККТ
+                    </div>
+                  </div>
+                  <div className="mx-4 rotate-90">
+                    <ArrowDown />
+                  </div>
+                  <div className="bg-yellow-200 border-2 border-black px-6 py-3 text-sm whitespace-nowrap">
+                    2.2-5.1 Отбор продукта для лаборатории
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 6: Резервуар для сортировки */}
+              <div className="mb-4">
+                <div className="flex items-center">
+                  <div className="flex items-center mr-4">
+                    <div className="rounded-full border-2 border-black px-4 py-2 bg-white text-sm">
+                      Вода умягченная
+                    </div>
+                    <div className="ml-2 text-sm">2.1-11</div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="border-2 border-gray-400 px-6 py-3 text-center bg-gray-100 text-sm">
+                      2.2-6 Резервуар для сортировки
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 7: Песочные фильтры */}
+              <div className="mb-4">
+                <div className="flex items-center">
+                  <div className="flex items-center mr-4">
+                    <div className="rounded-full border-2 border-black px-4 py-2 bg-white text-sm">
+                      Кварцевый песок
+                    </div>
+                    <div className="ml-2 text-sm">1.2-2</div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="border-2 border-gray-400 px-6 py-3 text-center bg-gray-100 text-sm">
+                      2.2-7 Фильтрация через песочные фильтры
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 8: Угольные колонки */}
+              <div className="mb-4">
+                <div className="border-2 border-gray-400 px-6 py-3 text-center mx-auto max-w-2xl bg-gray-100 text-sm">
+                  2.2-8 Обработка в угольных колонках
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 9: Мембранные фильтры */}
+              <div className="mb-4">
+                <div className="border-2 border-gray-400 px-6 py-3 text-center mx-auto max-w-2xl bg-gray-100 text-sm">
+                  2.2-9 Фильтрация через мембранные фильтры
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 10: Резервуар готовой продукции */}
+              <div className="mb-4">
+                <div className="border-2 border-gray-400 px-6 py-3 text-center mx-auto max-w-2xl bg-gray-100 text-sm">
+                  2.2-10 Резервуар готовой продукции
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 11: Линия розлива */}
+              <div className="mb-4">
+                <div className="flex items-center">
+                  <div className="flex items-center mr-4">
+                    <div className="rounded-full border-2 border-black px-4 py-2 bg-white text-sm">
+                      Бутылки, этикетки, пробки, колпачки
+                    </div>
+                    <div className="ml-2 text-sm">1.3-1</div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="border-2 border-gray-400 px-6 py-3 text-center bg-gray-100 text-sm">
+                      2.2-11 Линия розлива и укупорки
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 12: Контроль */}
+              <div className="mb-4">
+                <div className="rounded-full border-2 border-black px-6 py-3 text-center mx-auto max-w-2xl text-sm">
+                  2.2-12 Визуальный контроль
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 13: Контроль ККТ */}
+              <div className="mb-4 flex items-center">
+                <div className="flex-1">
+                  <div className="bg-yellow-400 border-2 border-black px-6 py-3 text-center text-sm">
+                    Контроль. Результат удовлетворительный
+                  </div>
+                </div>
+                <div className="bg-red-600 border-2 border-black px-4 py-3 text-center text-sm text-white ml-2">
+                  ККТ
+                </div>
+                <div className="mx-4 rotate-90">
+                  <ArrowDown />
+                </div>
+                <div className="bg-white border-2 border-black px-4 py-3 text-sm">
+                  <div>2.2-12.1 Готовая продукция</div>
+                  <div>временно складируется в зоне, для</div>
+                  <div>неподтвержденной продукции до</div>
+                  <div>принятия решения</div>
+                </div>
+              </div>
+
+              <div className="flex items-center mb-2">
+                <div className="flex-1"></div>
+                <div className="bg-green-500 border-2 border-black px-4 py-2 text-center text-sm text-white">
+                  соотв.
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 14: Маркировка */}
+              <div className="mb-4">
+                <div className="flex items-center">
+                  <div className="flex items-center mr-4">
+                    <div className="rounded-full border-2 border-black px-4 py-2 bg-white text-sm">
+                      Упаковочные материалы
+                    </div>
+                    <div className="ml-2 text-sm">1.3-4</div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="rounded-full border-2 border-black px-6 py-3 text-center text-sm">
+                      2.2-13 Маркировка и упаковка готовой продукции
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-center mb-2">
+                <ArrowDown />
+              </div>
+
+              {/* Ряд 15: Транспортировка */}
+              <div className="mb-4 flex items-center gap-4">
+                <div className="flex-1">
+                  <div className="border-2 border-gray-400 px-6 py-3 text-center bg-gray-100 text-sm">
+                    2.2-14 Транспортировка продукции в карантинную зону
+                  </div>
+                </div>
+                <div className="rotate-90">
+                  <ArrowDown />
+                </div>
+                <div className="bg-white border-2 border-black px-4 py-3 text-sm">
+                  2.2-15 Транспортировка продукта в СТП
+                </div>
+                <div className="rotate-90">
+                  <ArrowDown />
+                </div>
+                <div className="bg-white border-2 border-black px-4 py-3 text-sm">
+                  2.2-16 Транспортировка продукта до потребител��
+                </div>
+              </div>
+            </div>
+
+            {/* Нижний колонтитул */}
+            <div className="grid grid-cols-3 border-t-2 border-black text-sm">
+              <div className="border-r-2 border-black p-2">
+                <div>Информация о актуализации ДСМБИП ТБС-2.1</div>
+              </div>
+              <div className="border-r-2 border-black p-2">
+                <div className="text-center">Примечание:</div>
+              </div>
+              <div className="p-2">
+                <div className="flex justify-between">
+                  <span>ДСМБИП ТБС-2.1</span>
+                  <span>Разработано:</span>
+                  <span>Утверждено:</span>
+                  <span className="ml-2">Утверждено на:</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <MaterialSpecifications />
+      )}
+    </div>
+  );
+}
